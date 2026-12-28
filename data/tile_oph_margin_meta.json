@@ -1,0 +1,11 @@
+{
+  "tile": "oph_margin",
+  "label": "Sco-Oph Margin (|b|=20 deg)",
+  "k0": 7,
+  "k5": 7680,
+  "n_l1b_rows": 13101059,
+  "n_pure_audited": 21,
+  "n_ext_only_audited": 32,
+  "n_static_controls": 300,
+  "elapsed_s": 164.3
+}

@@ -1,0 +1,11 @@
+{
+  "tile": "high_lat_N",
+  "label": "High-Lat North (|b|=79 deg)",
+  "k0": 2,
+  "k5": 2560,
+  "n_l1b_rows": 8970321,
+  "n_pure_audited": 13,
+  "n_ext_only_audited": 8,
+  "n_static_controls": 300,
+  "elapsed_s": 244.9
+}

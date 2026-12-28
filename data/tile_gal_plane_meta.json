@@ -1,0 +1,11 @@
+{
+  "tile": "gal_plane",
+  "label": "Galactic Plane (|b|=1 deg)",
+  "k0": 3,
+  "k5": 3584,
+  "n_l1b_rows": 22696347,
+  "n_pure_audited": 281,
+  "n_ext_only_audited": 707,
+  "n_static_controls": 300,
+  "elapsed_s": 217.6
+}

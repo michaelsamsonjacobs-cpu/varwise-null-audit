@@ -1,0 +1,8 @@
+qa_paper_p*.png
+_paper_render.html
+data/mike_voice_drafts.json
+data/nasa_wise_galplane_cutout.fits
+__pycache__/
+*.pyc
+
+refs/

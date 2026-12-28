@@ -1,0 +1,11 @@
+{
+  "tile": "high_lat_S",
+  "label": "High-Lat South (|b|=56 deg)",
+  "k0": 4,
+  "k5": 4608,
+  "n_l1b_rows": 8043492,
+  "n_pure_audited": 8,
+  "n_ext_only_audited": 14,
+  "n_static_controls": 300,
+  "elapsed_s": 177.5
+}

@@ -1,0 +1,157 @@
+\documentclass[modern]{aastex631}
+
+\usepackage{amsmath}
+\usepackage{booktabs}
+
+\begin{document}
+
+\title{Validating and Filtering the 1.92-Million-Object VarWISE Catalog: A 52.8-Million-Exposure NASA NEOWISE-R Single-Exposure Hygiene and Empirical-Null Audit}
+
+\author{Michael Jacobs}
+\affiliation{Qluu Lab, Los Angeles, CA 90016, USA}
+
+\begin{abstract}
+The recently released VarWISE all-sky mid-infrared variability catalogs (\texttt{varwisepure}, $N=457{,}080$; \texttt{varwiseext}, $N=1{,}918{,}082$) identified $1{,}573{,}362$ previously uncataloged mid-infrared variable candidates from ten years of NASA NEOWISE-R single-exposure (\texttt{L1b}) photometry. Extending the sign-preserving empirical-null and upstream detector-hygiene framework previously demonstrated on NASA's Nancy Grace Roman Space Telescope, TESS, and JWST (\texttt{xo-null-audit}; \citealt{Jacobs2026}), we pair an exact population-wide NASA IRSA TAP SQL census with a live single-exposure audit of $52{,}811{,}219$ Year~1--10 NEOWISE-R \texttt{L1b} rows across four complete order-5 HEALPix sky tiles ($13.44\;\mathrm{deg}^2$, spanning $|b|=79^\circ, 56^\circ, 20^\circ$, and $1^\circ$; $2{,}284$ full-depth light curves including $1{,}200$ aperture-matched static control stars). High-latitude \texttt{varwisepure} ($|b|\ge 56^\circ$) and \texttt{varwiseext} active galactic nuclei (AGN) validate cleanly: $92.3\%$--$100.0\%$ survive strict IPAC \texttt{L1b} hygiene, 6-month roll-parity detrending, and sign-preserving empirical visit-block null testing, with $100.0\%$ simultaneous $W1$--$W2$ coherence ($\mathrm{med}\;\rho_{W1W2}=0.89$) against a $0.33\%$--$0.67\%$ static-control false-positive rate. Conversely, $85.53\%$ ($1{,}345{,}642 / 1{,}573{,}362$) of uncataloged VarWISE objects failed Pure thresholds, $76.71\%$ ($1{,}206{,}957$) sit within $|b|<10^\circ$ of the Galactic plane, and $23.68\%$ ($454{,}293$) of \texttt{varwiseext} sit at $\texttt{variability\_snr}\le 5.0$. In the crowded Galactic plane ($|b|=1^\circ$), formal \texttt{w1sigmpro} underestimates empirical intra-visit scatter by $k_{\mathrm{emp}}=1.87\times$ (Pure), $2.17\times$ (Extended-only), and $1.53\times$ (static controls), causing $82.7\%$ of Galactic-plane static stars ($23.6\%$ overall) to exceed naive $\mathrm{SNR}\ge 5$. Our sign-preserving empirical null reduces the overall static-control false-positive rate $13\times$ to $1.83\%$ while showing that only $20.9\%$ of Galactic-plane Extended-only candidates ($14.3\%$ for Extended-only LPVs) survive, with dual-band coherence ($22.3\%$) indistinguishable from static controls ($20.7\%$). Weighting audited uncataloged survival rates by exact full-sky Galactic-latitude strata implies \textbf{440,000 to 560,000} genuine new variables (point estimate $505{,}000$; $95\%$ CI $448{,}000$--$563{,}000$; $444{,}000$ net above the static-control floor). We release the standalone audit script and clean IRSA SQL plus \texttt{L1b} selection recipe.
+\end{abstract}
+
+\keywords{Infrared astronomy (786) --- Variable stars (1761) --- Time domain astronomy (2109) --- Astronomy data analysis (1858) --- Catalogs (205)}
+
+\section*{Summary}
+
+VarWISE flagged $1.57$~million infrared sources with no prior record as variable stars or galaxies \citep{Paz2026}. The question is how many really changed in brightness. In our earlier NASA Roman, JWST, and TESS work (\texttt{xo-null-audit}; \citealt{Jacobs2026}), we found that a standard test for false alarms could miss the very detector glitches it was meant to catch. Here we checked VarWISE against $52.8$~million raw NASA NEOWISE-R measurements, measuring each candidate and $1{,}200$ ordinary stars through the same aperture. Far from the Milky Way plane, $92.3\%$ to $100.0\%$ of candidates in the stricter Pure catalog held up.
+
+Near the plane, light from neighboring stars overlaps. On a basic test, $82.7\%$ of ordinary stars in our crowded field looked variable. We applied NASA's camera flags, accounted for the spacecraft's roll, and judged each star against its own measured noise. Only $20.9\%$ of Extended-only candidates in that field held up ($14.3\%$ for long-period variables). Applying those results across the sky by Galactic latitude gives an estimated \textbf{440,000 to 560,000} genuine new variables, with roughly $1$~million crowded-sky false alarms filtered out of the projection. Matthew Paz and the Caltech/IPAC team made that check possible with an open catalog. Nearly half a million real discoveries is a substantial result.
+
+\section{Introduction}
+
+The VarWISE catalog \citep{Paz2026} draws on ten years of infrared observations from NASA's NEOWISE-R mission \citep{Mainzer2014}. Hosted at NASA/IPAC IRSA, its Extended catalog (\texttt{varwiseext}) contains $1{,}918{,}082$ objects, of which $457{,}080$ meet the team's stricter Pure criteria (\texttt{varwisepure}). Among the $1{,}573{,}362$ objects with no prior SIMBAD variability classification, $1{,}345{,}642$ ($85.53\%$) appear only in Extended. A full-sky NASA IRSA census places $76.71\%$ ($1{,}206{,}957$) of the newly flagged objects within $10^\circ$ of the Milky Way plane. In these crowded fields, the light measured through an aperture can come from more than one star, so an apparent change in brightness need not be a change in the source itself.
+
+Our earlier audit of NASA Roman WFI (PID~1083), JWST NIRCam (PID~2736), and TESS SPOC data examined how well standard tests reproduced real noise in space-telescope measurements (\texttt{xo-null-audit}; \citealt{Jacobs2026}, Zenodo DOI \texttt{10.5281/zenodo.25668122}). Across four Roman cameras, reversing the sign of the data ($-z$) underestimated one-sided detector glitches by $4.52\times$ to $11.99\times$ ($20.52\times$ under drop-1 clipping; $>114\times$ on unaligned JWST dithers). Pairing upstream $3\times 3$ PSF hygiene with sign-preserving empirical nulls cut Roman false alarms $39.0\%$ to $49.1\%$, shrank $80\%$-recall review queues $8.6\times$ to $12.0\times$, and caught our own $12.19$~SDE false candidate on TESS HD~50554. For VarWISE, ordinary stars in the same sky field offer a direct empirical check on how often NEOWISE-R measurement noise and unapplied data-quality flags \citep{Cutri2015} pass for variability.
+
+We ask two questions. How often do ordinary, nonvariable stars pass a variability test as the field grows more crowded? How many newly flagged VarWISE sources still show evidence of variability once we account for camera flags, spacecraft roll, and measured noise? We examine all $1{,}918{,}082$ cataloged rows via NASA IRSA TAP SQL and audit $2{,}284$ full 10-year light curves across $52{,}811{,}219$ single exposures in four complete sky tiles, using the identical aperture for candidates and static controls. We report results separately for Pure and Extended-only sources, then weight audited survival rates by the exact full-sky latitude distribution of newly flagged objects to estimate how many survive across the sky.
+
+\section{Data and Audit Methodology}
+
+\subsection{Full-Catalog NASA IRSA TAP Census}
+
+We queried the live NASA/IPAC IRSA TAP tables \texttt{varwisepure} and \texttt{varwiseext} directly across all ten published variability classes (\texttt{lpv}, \texttt{rr}, \texttt{ew}, \texttt{agn}, \texttt{ea}, \texttt{cv}, \texttt{unclear}, \texttt{yso}, \texttt{cep}, \texttt{sn}). Table~\ref{tab:census} summarizes the exact population breakdown. Two structural properties emerge immediately before inspecting a single \texttt{L1b} exposure:
+\begin{enumerate}
+    \item \textbf{Concentration of Uncataloged Candidates in the Extended-Only Tail:} Of the $1{,}573{,}362$ uncataloged (\texttt{simbad\_type IS NULL}) objects in \texttt{varwiseext}, only $227{,}720$ ($14.47\%$) satisfy \texttt{varwisepure}; the remaining $1{,}345{,}642$ ($85.53\%$) reside exclusively in \texttt{varwiseext} $\setminus$ \texttt{varwisepure}. Three classes account for $82.71\%$ ($1{,}113{,}013$) of this Extended-only uncataloged tail: \texttt{lpv} ($432{,}327$), \texttt{rr} ($422{,}613$, representing $99.95\%$ of all $422{,}817$ uncataloged RR~Lyrae candidates), and \texttt{ew} ($258{,}073$). By Galactic latitude, $1{,}206{,}957$ ($76.71\%$) of all uncataloged objects sit at $|b|<10^\circ$ ($154{,}837$ Pure; $1{,}052{,}120$ Extended-only), $290{,}082$ ($18.44\%$) at $10^\circ\le|b|<35^\circ$ ($42{,}723$ Pure; $247{,}359$ Extended-only), and $76{,}323$ ($4.85\%$) at $|b|\ge 35^\circ$ ($30{,}155$ Pure; $46{,}168$ Extended-only).
+    \item \textbf{Low-SNR, Suspect-Period, and Schema-Flag Populations:} Across \texttt{varwiseext}, $454{,}293$ objects ($23.68\%$) have $\texttt{variability\_snr}\le 5.0$ (including $50.09\%$ of Extended \texttt{agn} and $35.61\%$ of Extended \texttt{rr}), and $128{,}204$ ($6.68\%$) carry $\texttt{blended\_source}\ge 0.5$ or $\texttt{latent\_artifact}\ge 0.5$. Notably, while Table~5 of \citet{Paz2026} describes \texttt{blended\_source} and \texttt{latent\_artifact} as binary $0/1$ flags, live IRSA TAP stores continuous \texttt{F4.2} scores capped at $\le 0.50$ inside \texttt{varwisepure}. Furthermore, $135{,}874$ ($29.73\%$) of \texttt{varwisepure} sources carry $\texttt{suspect\_period}=1$, including $76.85\%$ of Pure \texttt{agn} and $52.47\%$ of Pure \texttt{yso}.
+\end{enumerate}
+
+\begin{deluxetable*}{lrrrrrrr}
+\tablecaption{Exact Full-Catalog NASA IRSA TAP Census of VarWISE Pure ($N=457{,}080$) and Extended ($N=1{,}918{,}082$) \label{tab:census}}
+\tablehead{
+\colhead{Class} & \colhead{Pure Total} & \colhead{Pure New} & \colhead{Pure Susp.\ Per.} & \colhead{Ext Total} & \colhead{Ext-Only New} & \colhead{Ext Art.$\ge 0.5$} & \colhead{Ext SNR$\le 5$}
+}
+\startdata
+\texttt{lpv}     & 179,051 & 115,522 &  59,790 (33.4\%) & 664,671 & 432,327 & 34,632 (5.2\%)  &  54,425 (8.2\%) \\
+\texttt{rr}      &  12,752 &     204 &       1 (0.0\%)  & 443,991 & 422,613 & 17,614 (4.0\%)  & 158,097 (35.6\%) \\
+\texttt{ew}      &  73,360 &   2,826 &     243 (0.3\%)  & 349,398 & 258,073 & 30,474 (8.7\%)  &  91,187 (26.1\%) \\
+\texttt{agn}     &  85,467 &  67,653 &  65,684 (76.9\%) & 187,428 &  88,913 & 11,888 (6.3\%)  &  93,882 (50.1\%) \\
+\texttt{ea}      &  46,353 &   4,944 &      15 (0.0\%)  &  95,765 &  34,989 &  8,696 (9.1\%)  &  13,057 (13.6\%) \\
+\texttt{cv}      &  34,316 &  21,514 &   3,227 (9.4\%)  &  69,418 &  32,063 & 12,222 (17.6\%) &  19,996 (28.8\%) \\
+\texttt{unclear} &     317 &     262 &      98 (30.9\%) &  51,567 &  50,452 &  4,777 (9.3\%)  &   9,945 (19.3\%) \\
+\texttt{yso}     &  12,651 &   7,913 &   6,638 (52.5\%) &  24,827 &  10,938 &  2,578 (10.4\%) &   3,792 (15.3\%) \\
+\texttt{cep}     &   3,217 &     668 &     178 (5.5\%)  &  21,142 &  15,118 &  5,145 (24.3\%) &   9,907 (46.9\%) \\
+\texttt{sn}      &   9,596 &   6,209 &       0 (0.0\%)  &   9,875 &     161 &    178 (1.8\%)  &       5 (0.1\%) \\
+\hline
+\textbf{Total}   & \textbf{457,080} & \textbf{227,720} & \textbf{135,874 (29.7\%)} & \textbf{1,918,082} & \textbf{1,345,642} & \textbf{128,204 (6.7\%)} & \textbf{454,293 (23.7\%)}
+\enddata
+\end{deluxetable*}
+
+\subsection{Live 52.8-Million-Exposure NEOWISE-R Single-Exposure Audit}
+
+To test VarWISE directly against raw spacecraft detections without relying on catalog summary columns, we streamed all ten mission years (\texttt{year1}--\texttt{year10}, matching \citealt{Paz2026}) of the public NASA NEOWISE-R \texttt{L1b} Parquet archive on AWS S3 (\texttt{s3://nasa-irsa-wise/wise/neowiser/catalogs/p1bs\_psd/healpix\_k5/}) across four complete order-5 HEALPix tiles ($3.36\;\mathrm{deg}^2$ each, $13.44\;\mathrm{deg}^2$ total) chosen to bracket Galactic density regimes:
+\begin{itemize}
+    \item \texttt{high\_lat\_N} ($k_0=2, k_5=2560$; $|b|\approx 79^\circ$; $8{,}970{,}321$ rows): clean northern extragalactic sky.
+    \item \texttt{high\_lat\_S} ($k_0=4, k_5=4608$; $|b|\approx 56^\circ$; $8{,}043{,}492$ rows): independent southern high-latitude field intersecting South Atlantic Anomaly (SAA) passages.
+    \item \texttt{oph\_margin} ($k_0=7, k_5=7680$; $|b|\approx 20^\circ$; $13{,}101{,}059$ rows): Scorpius--Ophiuchus margin with moderate crowding and SAA/Moon exposure.
+    \item \texttt{gal\_plane} ($k_0=3, k_5=3584$; $|b|\approx 1^\circ$; $22{,}696{,}347$ rows): dense Galactic disk where the majority of VarWISE sources reside.
+\end{itemize}
+
+Inside each tile, we retrieved every \texttt{varwiseext} and \texttt{varwisepure} entry via HTM20-indexed IRSA TAP spatial queries and extracted all \texttt{L1b} detections within $r \le 1.25\arcsec$ via a 3D unit-sphere $k$-d tree. To measure the true empirical false-positive floor under identical instrument systematics, we randomly selected $300$ non-VarWISE AllWISE stars per tile ($1{,}200$ total, $>20\arcsec$ from any VarWISE object, $8.0 < W1 < 15.8$, preserving exact 64-bit integer \texttt{allwise\_cntr} identifiers with $140 \le N \le 600$) and extracted their light curves through the exact same $1.25\arcsec$ aperture. Median Paz-filtered epoch counts match tightly across all three cohorts ($241.0$ Pure, $225.0$ Ext-Only, $235.5$ Static Control).
+
+For every light curve ($N=2{,}284$ audited objects), we first reproduced the \citet{Paz2026} Section~1.2 single-exposure cuts ($\texttt{cc\_flags}=\text{`0000'}$, $\texttt{qual\_frame}>0$, $\texttt{w1rchi2}\le 10$, $\mathrm{SNR}\ge 4$ in $W1$ or $W2$, and $4\sigma$ clipping) and measured five physical diagnostics:
+\begin{enumerate}
+    \item \textbf{Unapplied IPAC NEOWISE-R Hygiene Flags:} Following the NEOWISE-R Explanatory Supplement Section~II.3.a \citep{Cutri2015}, we retained $\texttt{qi\_fact}>0$ (so valid confusion-capped $\texttt{qual\_frame}=5$ Galactic-plane frames are preserved) while scrubbing unapplied South Atlantic Anomaly ($\texttt{saa\_sep}<5^\circ$), scattered moonlight ($\texttt{moon\_masked}\ne\text{`00'}$), active multi-component PSF deblending ($\texttt{nb}>1$ or $\texttt{na}>0$), and solar-system flags ($\texttt{sso\_flg}>0$).
+    \item \textbf{Empirical Intra-Visit Error Inflation ($k_{\mathrm{emp}}$):} Grouping exposures into $\sim 6$-month visits ($\Delta\mathrm{MJD}>30\;\mathrm{d}$), we compute $k_{\mathrm{emp}} = \mathrm{med}_v(1.4826\,\mathrm{MAD}_{W1,v}) / \mathrm{med}(\texttt{w1sigmpro})$. Values $k_{\mathrm{emp}}>1$ quantify formal error underestimation caused by unmodeled confusion or PSF wings.
+    \item \textbf{Simultaneous Dual-Band Physical Coherence ($\rho_{W1W2}$):} Spearman rank correlation between visit-median $W1$ and $W2$ across visits with $W2\;\mathrm{SNR}\ge 4$, flagging dual-band coherent variables at $\rho_{W1W2}>0.30$ ($p<0.05$).
+    \item \textbf{Spacecraft 6-Month Roll-Parity Share ($R^2_{\mathrm{parity}}$):} Fraction of inter-visit $W1$ variance explained by alternating ascending vs.\ descending spacecraft roll hemispheres ($180^\circ$ PSF rotation every 6~months), removing hemisphere medians prior to null testing.
+    \item \textbf{Sign-Preserving Visit-Block Empirical Null:} Adapting the sign-preserving epoch-permutation principle of \citet{Jacobs2026} from imaging stacks to single-exposure light curves, we draw $B=200$ stratified resamples directly from each source's own centered intra-visit residuals without flipping sign (preserving exact empirical skewness, heavy tails, and per-visit cadence). We test whether roll-detrended inter-visit variance exceeds intra-visit noise at $p_{\mathrm{emp}}<0.01$ with empirically calibrated $\mathrm{SNR}_{\mathrm{clean}}/k_{\mathrm{emp}}\ge 3.5$. Because short-period pulsators and contact binaries (\texttt{ew}, \texttt{ea}, \texttt{rr}, \texttt{cep}) vary predominantly within a single 1--2~day visit, our composite strict survival criterion accepts sources that pass IPAC hygiene ($N_{\mathrm{clean}}\ge 20$, $\mathrm{SNR}_{\mathrm{clean}}\ge 5$), avoid heavy deblending ($\le 25\%$ deblended epochs) and roll-parity dominance ($R^2_{\mathrm{parity}}\le 0.45$ or $\Delta m_{\mathrm{par}}\le 0.03$), and satisfy either $p_{\mathrm{emp}}<0.01$ or (for short-period classes) $\mathrm{SNR}_{\mathrm{clean}}/k_{\mathrm{emp}}\ge 4.0$.
+\end{enumerate}
+
+\section{Results}
+
+Figure~\ref{fig:hero} and Table~\ref{tab:l1b} summarize our live $52.81$-million-exposure audit (output SHA-256 prefix \texttt{bfbf54f9b573e122}).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{varwise_null_audit_hero_figure.png}
+\caption{Live NASA NEOWISE-R / VarWISE single-exposure audit across $52{,}811{,}219$ Year~1--10 \texttt{L1b} rows and $2{,}284$ audited objects ($323$ Pure, $761$ Extended-only, $1{,}200$ aperture-matched static controls) in four complete order-5 HEALPix tiles. \textbf{A:} Mean fraction of Paz-passing epochs carrying unapplied IPAC Explanatory Supplement flags (SAA $<5^\circ$, Moon scatter, active deblending $\texttt{nb}>1|\texttt{na}>0$). \textbf{B:} Empirical intra-visit error underestimation $k_{\mathrm{emp}}$ rising sharply from $1.02\times$--$1.25\times$ at high latitude to $1.87\times$ (Pure) and $2.17\times$ (Extended-only) in the Galactic plane. \textbf{C:} Simultaneous visit-level Spearman $\rho(W1,W2)$ vs.\ 6-month roll-parity variance share $R^2_{\mathrm{parity}}$; Pure sources cluster strongly at $\rho>0.75$ ($68.9\%$ coherent), while Extended-only sources collapse toward zero ($24.4\%$ coherent). \textbf{D:} Naive Paz-filtered $\mathrm{SNR}\ge 5$ vs.\ strict IPAC hygiene, roll-parity, and sign-preserving empirical null survival; static-control false positives drop $13\times$ from $23.6\%$ to $1.8\%$, separating Pure ($59.8\%$) from Extended-only ($24.3\%$). \label{fig:hero}}
+\end{figure*}
+
+\begin{deluxetable*}{llrrrrrrr}
+\tablecaption{Live NASA NEOWISE-R Single-Exposure Audit Results by Sky Tile and Cohort ($52.81\times 10^6$ L1b Rows) \label{tab:l1b}}
+\tablehead{
+\colhead{Tile ($|b|$)} & \colhead{Cohort} & \colhead{$N$} & \colhead{New (\%)} & \colhead{Unapp.\ L1b (\%)} & \colhead{$k_{\mathrm{emp}}$} & \colhead{Naive $\ge 5$ (\%)} & \colhead{$W1W2$ Coh.\ (\%)} & \colhead{Strict Surv.\ (\%)}
+}
+\startdata
+High-Lat N ($79^\circ$) & VarWISE Pure     &   13 & 38.5 &  0.25 & 1.13$\times$ & 100.0 & 100.0 &  92.3 \\
+High-Lat N ($79^\circ$) & VarWISE Ext-Only &    8 & 50.0 &  0.52 & 1.25$\times$ & 100.0 &  75.0 & 100.0 \\
+High-Lat N ($79^\circ$) & Static Control   &  300 &  0.0 &  0.50 & 1.07$\times$ &   0.7 &  15.9 &   0.7 \\
+\hline
+High-Lat S ($56^\circ$) & VarWISE Pure     &    8 & 87.5 & 29.20 & 1.17$\times$ & 100.0 & 100.0 & 100.0 \\
+High-Lat S ($56^\circ$) & VarWISE Ext-Only &   14 & 85.7 & 29.18 & 1.15$\times$ & 100.0 &  78.6 &  85.7 \\
+High-Lat S ($56^\circ$) & Static Control   &  300 &  0.0 & 30.29 & 1.02$\times$ &   1.7 &   6.9 &   0.3 \\
+\hline
+Sco-Oph ($20^\circ$)    & VarWISE Pure     &   21 & 33.3 & 40.88 & 1.38$\times$ & 100.0 &  75.0 &  66.7 \\
+Sco-Oph ($20^\circ$)    & VarWISE Ext-Only &   32 & 81.3 & 37.36 & 1.23$\times$ &  96.9 &  32.3 &  53.1 \\
+Sco-Oph ($20^\circ$)    & Static Control   &  300 &  0.0 & 36.00 & 1.03$\times$ &   9.3 &   9.7 &   0.3 \\
+\hline
+Gal.\ Plane ($1^\circ$) & VarWISE Pure     &  281 & 60.9 & 10.47 & 1.87$\times$ & 100.0 &  66.1 &  56.6 \\
+Gal.\ Plane ($1^\circ$) & VarWISE Ext-Only &  707 & 94.5 &  8.99 & 2.17$\times$ & 100.0 &  22.3 &  20.9 \\
+Gal.\ Plane ($1^\circ$) & Static Control   &  300 &  0.0 & 14.83 & 1.53$\times$ &  82.7 &  20.7 &   6.0 \\
+\hline
+\textbf{All 4 Tiles}    & \textbf{VarWISE Pure}     & \textbf{323}   & \textbf{58.8} & \textbf{12.50} & \textbf{1.77$\times$} & \textbf{100.0} & \textbf{68.9} & \textbf{59.8} \\
+\textbf{All 4 Tiles}    & \textbf{VarWISE Ext-Only} & \textbf{761}   & \textbf{93.3} & \textbf{10.47} & \textbf{2.14$\times$} & \textbf{99.9}  & \textbf{24.4} & \textbf{24.3} \\
+\textbf{All 4 Tiles}    & \textbf{Static Control}   & \textbf{1,200} & \textbf{0.0}  & \textbf{20.41} & \textbf{1.09$\times$} & \textbf{23.6}  & \textbf{14.5} & \textbf{1.8}
+\enddata
+\end{deluxetable*}
+
+\subsection{High-Latitude VarWISE and AGN/CV/YSO Subsets Validate Cleanly}
+
+At $|b|\ge 56^\circ$, VarWISE validates strongly. Every audited \texttt{varwisepure} source in \texttt{high\_lat\_N} ($n=13$) and \texttt{high\_lat\_S} ($n=8$) exhibits simultaneous $W1$--$W2$ coherence ($100.0\%$, median $\rho_{W1W2}=0.89$), near-nominal formal errors ($k_{\mathrm{emp}}=1.13\times$--$1.17\times$), and $92.3\%$--$100.0\%$ survival under our strict empirical null (vs.\ $0.33\%$--$0.67\%$ for $600$ matched static control stars). Across all four tiles combined, Pure \texttt{agn} ($n=31$; $93.6\%$ strict survival, $96.8\%$ dual-band coherent), Pure \texttt{cv} ($n=28$; $82.1\%$ strict, $100.0\%$ coherent), Pure \texttt{ea} ($n=24$; $83.3\%$ strict), and Extended-only \texttt{agn} ($n=25$; $88.0\%$ strict, $k_{\mathrm{emp}}=1.23\times$, $\rho_{W1W2}=0.72$) represent genuine discovery pools.
+
+\subsection{Unapplied IPAC L1b Flags and Galactic-Plane Formal Error Collapse}
+
+In southern and intermediate fields (\texttt{high\_lat\_S}, \texttt{oph\_margin}), $29.2\%$--$40.9\%$ of Paz-passing epochs retain unremoved $\texttt{saa\_sep}<5^\circ$ ($20.1\%$--$26.5\%$; including $14.6\%$--$19.6\%$ directly inside the SAA boundary) or $\texttt{moon\_masked}\ne\text{`00'}$ ($10.0\%$--$16.2\%$) exposures. In \texttt{gal\_plane}, $9.0\%$--$10.5\%$ of Paz-passing epochs undergo active PSF deblending ($\texttt{nb}>1$ or $\texttt{na}>0$), and $11.8\%$ of Pure ($30.8\%$ of Pure \texttt{yso}) plus $13.7\%$ of Extended-only sources ($23.1\%$ of Ext-Only \texttt{ea}) have $>25\%$ deblended epochs.
+
+Most critically, Galactic-plane crowding drives true intra-visit scatter to $1.53\times$ formal \texttt{w1sigmpro} for ordinary static stars, pushing $82.7\%$ ($248/300$) of non-variable Galactic-plane control stars past naive $\mathrm{SNR}\ge 5$. For \texttt{varwise\_ext\_only} ($n=707$, $94.5\%$ uncataloged), $k_{\mathrm{emp}}$ reaches $2.17\times$, inflating crowding scatter into apparent $\mathrm{SNR}\approx 8.4$ detections. Once calibrated against each source's own intra-visit residuals, only $20.9\%$ of Galactic-plane Extended-only objects survive, and their simultaneous $W1$--$W2$ coherence ($22.3\%$, median $\rho_{W1W2}=0.226$) matches static stars ($20.7\%$). By class, Extended-only \texttt{lpv} ($n=470$, $94.3\%$ new) drops to $14.3\%$ strict survival ($22.5\%$ coherent); Extended-only \texttt{unclear} ($n=24$) drops to $16.7\%$ ($13.6\%$ coherent); Extended-only \texttt{rr} ($n=87$, $95.4\%$ new) shows $11.5\%$ coherence and $4.6\%$ visit-block null pass ($29.9\%$ with short-period allowance); and Extended-only \texttt{ew} ($n=103$) shows $24.8\%$ coherence ($36.9\%$ with short-period allowance).
+
+\subsection{Implied Full-Sky Yield Among the 1.57 Million Uncataloged Candidates}
+
+Weighting the audited strict survival rates of uncataloged (\texttt{simbad\_type IS NULL}) candidates ($100.0\%$ high-lat Pure, $100.0\%$ mid-lat Pure, $43.3\%$ plane Pure; $93.8\%$ high-lat Ext-Only, $53.9\%$ mid-lat Ext-Only, $18.0\%$ plane Ext-Only) by the exact NASA IRSA TAP full-sky counts across $|b|<10^\circ$, $10^\circ\le|b|<35^\circ$, and $|b|\ge 35^\circ$ implies $505{,}000$ surviving new variables ($32.1\%$ of $1{,}573{,}362$; combined $95\%$ CI $448{,}000$--$563{,}000$). Subtracting the residual static-control floor ($6.0\%$ in the plane, $0.3\%$ mid-lat, $0.5\%$ high-lat) yields $444{,}000$ net new variables ($28.2\%$), while applying the visit-block null without the short-period allowance yields $379{,}000$ ($24.1\%$) and an independent 10-class stratification yields $540{,}000$ ($34.3\%$). Taken together, our audit supports a full-sky estimate of \textbf{440,000 to 560,000} genuine new variables (a four-tile latitude-stratified projection that can be refined further with additional Galactic-longitude slices).
+
+\section{Recommended Clean-Selection Recipe and Open Release}
+
+To retain the genuine astrophysical discoveries in VarWISE while filtering Galactic-plane confusion artifacts, we recommend a two-stage filter:
+\begin{enumerate}
+    \item \textbf{IRSA TAP Catalog Pre-Filter:} Start from \texttt{varwisepure} (or for extragalactic \texttt{varwiseext} \texttt{agn}, require $|b|>20^\circ$, $\texttt{variability\_snr}>5.0$, $\texttt{blended\_source}<0.2$, $\texttt{latent\_artifact}<0.2$, and $\texttt{confidence}\ge 0.85$; avoid trusting periods where $\texttt{suspect\_period}=1$).
+    \item \textbf{Single-Exposure \texttt{L1b} Verification:} On NEOWISE-R \texttt{L1b} cutouts, enforce $\texttt{saa\_sep}\ge 5.0$, $\texttt{moon\_masked}=\text{`00'}$, $\texttt{nb}=1$, $\texttt{na}=0$, $\texttt{sso\_flg}=0$, $\texttt{qual\_frame}>0$, compute $k_{\mathrm{emp}}$ per object, and require empirically calibrated $\mathrm{SNR}_{\mathrm{clean}}/k_{\mathrm{emp}}\ge 3.5$, $R^2_{\mathrm{parity}}\le 0.45$, and (for non-periodic or long-period classes) simultaneous $\rho_{W1W2}>0.30$ ($p<0.05$).
+\end{enumerate}
+
+The standalone audit script (\texttt{run\_varwise\_l1b\_audit.py}), plotting code, IRSA SQL census CSVs, full-sky yield JSON (\texttt{full\_sky\_implied\_yield\_census.json}), and SHA-256-verified object table (\texttt{varwise\_l1b\_audit\_objects.csv}, prefix \texttt{bfbf54f9b573e122}) are released openly alongside our companion NASA Roman, TESS, and JWST archive (\texttt{xo-null-audit}; \url{https://github.com/michaelsamsonjacobs-cpu/xo-null-audit}, Zenodo DOI \url{https://doi.org/10.5281/zenodo.25668122}).
+
+\acknowledgments
+This work makes use of public data products from NEOWISE-R (NASA/JPL/Caltech) and the VarWISE catalogs (\texttt{10.26131/IRSA656}, \texttt{IRSA657}, \texttt{IRSA658}) hosted at the NASA/IPAC Infrared Science Archive (IRSA). We thank M.~Paz and the Caltech/IPAC team for releasing VarWISE and the underlying NEOWISE-R Parquet archive openly to the community.
+
+\begin{thebibliography}{}
+\bibitem[Cutri et al.(2015)]{Cutri2015} Cutri, R.~M., Mainzer, A., Conrow, T., et al.\ 2015, Explanatory Supplement to the NEOWISE Data Release Products (IPAC/Caltech)
+\bibitem[Jacobs(2026)]{Jacobs2026} Jacobs, M.\ 2026, xo-null-audit: Sign-Preserving Empirical Nulls and Upstream PSF Filtering for Roman WFI, TESS, and JWST Moving-Object Stacking (v1.0.1), Qluu Lab, Zenodo, doi:10.5281/zenodo.25668122 (Concept DOI: 10.5281/zenodo.25668121; \url{https://github.com/michaelsamsonjacobs-cpu/xo-null-audit}; interactive brief: \url{https://michaelsamsonjacobs-cpu.github.io/xo-null-audit/})
+\bibitem[Mainzer et al.(2014)]{Mainzer2014} Mainzer, A., Bauer, J., Cutri, R.~M., et al.\ 2014, \apj, 792, 30
+\bibitem[Paz et al.(2026)]{Paz2026} Paz, M., Kirkpatrick, J.~D., et al.\ 2026, arXiv:2605.19059 (VarWISE; IRSA DOIs 10.26131/IRSA656, IRSA657, IRSA658)
+\end{thebibliography}
+
+\end{document}
