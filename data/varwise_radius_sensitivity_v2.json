@@ -1,0 +1,7 @@
+{
+  "n_tested": 30,
+  "med_n_ratio_085_to_125": 0.9718,
+  "med_snr_ratio_085_to_125": 1.0,
+  "med_snr_085_to_cat": 0.9999,
+  "med_snr_125_to_cat": 1.0
+}

@@ -1,0 +1,45 @@
+\documentclass[RNAAS]{aastex631}
+
+\begin{document}
+
+\title{Empirical-Null Calibration of VarWISE Across 238.5 Million NASA NEOWISE-R Detections}
+
+\author{Michael Jacobs}
+\affiliation{Qluu Lab, Los Angeles, CA 90016, USA}
+
+\begin{abstract}
+I audit VarWISE (\texttt{varwisepure}, $N=457{,}080$; \texttt{varwiseext}, $N=1{,}918{,}082$; $1{,}573{,}362$ \texttt{simbad\_type IS NULL}) against $238.55$~million Year~1--10 NASA NEOWISE-R \texttt{L1b} detections across $14$ order-5 HEALPix tiles ($47.0\;\mathrm{deg}^2$ combined nominal area, $19{,}139$ light curves including $7{,}877$ magnitude-stratified comparison sources split approximately 50/50 for calibration and validation). Live extraction reproduces \texttt{variability\_snr} as $(P_{90}(\texttt{w1flux})-P_{10}(\texttt{w1flux}))/\mathrm{med}(\texttt{w1sigflux})$ to median ratio $0.99999$ ($r=0.99064$). Calibrating total-range and parity-detrended inter-visit statistics on hygiene-passing \texttt{ctrl\_cal} sources recovers $85.5\%$ ($620/725$) of SIMBAD-classified Pure sources with $2.58\%$ ($102/3{,}959$) held-out \texttt{ctrl\_val} acceptance ($7.92\%$ bulge). High-latitude Pure ($31/31$) and Extended-only ($28/29$, $96.6\%$) pass the rule, whereas inner-plane Extended-only acceptance drops to $12.4\%$--$32.7\%$, conditionally projecting $598{,}652$ rule passes (combined leave-one-tile-out $541{,}442$--$609{,}501$; hybrid floor-adjusted SE $\pm 23{,}443$).
+\end{abstract}
+
+\keywords{Infrared astronomy (786) --- Variable stars (1761) --- Time domain astronomy (2109) --- Catalogs (205)}
+
+\section{Introduction}
+
+The VarWISE catalogs \citep{Paz2026} flag $1{,}573{,}362$ ($82.03\%$) mid-infrared sources with \texttt{simbad\_type IS NULL} from ten years of NASA NEOWISE-R photometry \citep{Mainzer2014}. Parsing the official NASA/IPAC IRSA bulk tables (\texttt{pure\_VarWISE.tbl}, $457{,}080$ rows; \texttt{VarWISE.tbl}, $1{,}918{,}082$ rows) verifies exact \texttt{Designation} inclusion ($\texttt{varwisepure}\subset\texttt{varwiseext}$, zero mismatches) and shows that $85.53\%$ ($1{,}345{,}647$) of SIMBAD-null candidates reside exclusively in \texttt{varwiseext} $\setminus$ \texttt{varwisepure}. By Galactic latitude, $23.97\%$ ($377{,}104$) sit in the plane core ($|b|<3^\circ$), $52.74\%$ ($829{,}854$, including $793{,}677$ Extended-only) in the plane edge ($3^\circ\le|b|<10^\circ$), $18.44\%$ ($290{,}081$) at $10^\circ\le|b|<35^\circ$, and $4.85\%$ ($76{,}323$) at $|b|\ge 35^\circ$. Across \texttt{varwiseext}, $23.68\%$ ($454{,}293$) have $\texttt{variability\_snr}\le 5.0$ ($453{,}777$ strictly $<5.0$) and $6.68\%$ ($128{,}204$) carry $\texttt{blended\_source}\ge 0.5$ or $\texttt{latent\_artifact}\ge 0.5$. Extending \texttt{xo-null-audit} \citep{Jacobs2026}, I evaluate VarWISE directly against raw NEOWISE-R \texttt{L1b} detections and comparison sources.
+
+\section{Data and Empirical-Null Calibration}
+
+I streamed all ten mission years (\texttt{year1}--\texttt{year10}) from the public NEOWISE-R \texttt{L1b} Parquet archive across $14$ purposively selected order-5 HEALPix tiles ($47.0\;\mathrm{deg}^2$ combined nominal area, $238{,}545{,}515$ source-detection rows): five plane-core tiles ($|b|<3^\circ$: $\ell=24.7^\circ, 55.7^\circ, 233.5^\circ, 298.6^\circ, 329.0^\circ$), three plane-edge tiles ($3^\circ\le|b|<10^\circ$: bulge $\ell=356.6^\circ$, Cygnus $\ell=72.4^\circ$, outer $\ell=219.7^\circ$), three mid-latitude tiles ($10^\circ\le|b|<35^\circ$), and three high-latitude tiles ($|b|\ge 35^\circ$). Using an independent analytical order-5 nested HEALPix membership test ($N_{\mathrm{side}}=32$), $11{,}257$ of $11{,}268$ ($99.90\%$) interior VarWISE pixel members match $\ge 20$ rows within $r\le 1.25\arcsec$ and pass \citet{Paz2026} Section~1.2 validity cuts (plus $5$ edge-straddling objects, giving $11{,}262$ audited candidates: $2{,}390$ Pure, $8{,}872$ Extended-only), paired with $7{,}877$ magnitude-stratified non-VarWISE AllWISE comparison sources ($>20\arcsec$ from VarWISE; split approximately 50/50 into $3{,}918$ \texttt{ctrl\_cal} and $3{,}959$ held-out \texttt{ctrl\_val}). On a $n=30$ subsample, $0.85\arcsec$ vs.\ $1.25\arcsec$ matching yields median row ratio $0.9718$ and median flux-SNR ratio $1.0000$.
+
+Reproducing \citet{Paz2026} Section~1.2 cuts across $11{,}262$ objects verifies that published \texttt{variability\_snr} reproduces $(P_{90}(\texttt{w1flux})-P_{10}(\texttt{w1flux}))/\mathrm{med}(\texttt{w1sigflux})$ to median ratio $0.99999$ (IQR $0.99993$--$1.00004$, $r=0.99064$, $99.74\%$ agreement at $\mathrm{SNR}=5.0$), matching Section~4.6's \texttt{i90r} rather than Table~5's 95th--5th wording. I enforced NEOWISE-R hygiene cuts \citep{Cutri2015} ($\texttt{saa\_sep}\ge 5^\circ$, $\texttt{moon\_masked}=\text{`00'}$, $\texttt{qi\_fact}>0$, $\texttt{nb}=1$, $\texttt{na}=0$, $\texttt{sso\_flg}=0$, strict \texttt{NaN} if $N_{\mathrm{clean}}<20$). To avoid short-period self-cancellation, I calibrated $k_{\mathrm{ctrl}}(\mathrm{tile},W1)=\max(1.0,\mathrm{med}(k_{\mathrm{emp,flux}}))$ ($4/70$ faint-bin tile fallbacks) and pooled 99th-percentile thresholds ($0/20$ zone fallbacks) strictly on hygiene-passing \texttt{ctrl\_cal} stars, applying the identical composite rule ($N_{\mathrm{clean}}\ge 20$, deblended $\le 25\%$, non-parity-dominated using annual-phase scan parity, and $T_{\mathrm{total}}\ge\tau_{\mathrm{tot},99}$ or parity-detrended $T_{\mathrm{inter}}\ge\tau_{\mathrm{int},99}$) identically to candidates and held-out \texttt{ctrl\_val}.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{varwise_null_audit_hero_figure.png}
+\caption{Live $238.55$-million-detection NASA NEOWISE-R / VarWISE v2.0 audit across $14$ HEALPix tiles ($19{,}139$ light curves; CSV SHA-256 prefix \texttt{6f03ecf283881706}). \textbf{A:} Plane-core ($|b|<3^\circ$) rule acceptance by $W1$ bin and Paz flux-SNR reproduction ($n=11{,}262$, ratio $0.99999$). \textbf{B:} Acceptance across four latitude strata with individual tile Extended-only rates (open diamonds). \textbf{C:} Recall across $725$ SIMBAD-classified Pure sources ($85.5\%$) and Cygnus $0.40\;\mathrm{mag}$ fixed-detection injection recovery. \textbf{D:} Overall naive flux-SNR$\ge 5$, v2.0 acceptance, and paired $W1$--$W2$ coherence (of tested: $2{,}287$ Pure, $8{,}336$ Ext-Only, $3{,}390$ \texttt{ctrl\_val}). \label{fig:hero}}
+\end{figure*}
+
+\section{Results and Projection}
+
+Figure~\ref{fig:hero} summarizes the results. Held-out \texttt{ctrl\_val} acceptance is $2.58\%$ ($102/3{,}959$: $2.18\%$ high-lat, $2.19\%$ pooled plane core, $7.92\%$ bulge) versus $12.8\%$ naive $\mathrm{SNR}\ge 5$ ($54.2\%$ at plane-core $W1=13$--$14$). Across $725$ SIMBAD-classified Pure sources (mainly \texttt{LongPeriodV*}, \texttt{EclBin}, \texttt{Mira}, \texttt{QSO}, and \texttt{RRLyrae}), $85.5\%$ ($620/725$) pass ($100.0\%$ \texttt{agn}, $94.2\%$ \texttt{cv}, $91.7\%$ \texttt{rr}, $89.5\%$ \texttt{lpv}, $74.0\%$ \texttt{ea}, $72.8\%$ \texttt{ew}, $100.0\%$ \texttt{sn}). Fixed-detection $0.40\;\mathrm{mag}$ Cygnus injections recover $75.0\%$ (\texttt{LPV}), $68.3\%$ (\texttt{EW}), and $68.3\%$ (\texttt{RR}), whereas $0.40\;\mathrm{mag}$ narrow $10\%$-duty-cycle eclipses (\texttt{EA}) recover at $3.3\%$ (Cygnus) and $8.3\%$ (high-lat), consistent with $(P_{90}-P_{10})$ percentile insensitivity.
+
+High-latitude Pure ($31/31$, $100.0\%$) and Extended-only ($28/29$, $96.6\%$) pass the rule. Inside $|b|<10^\circ$, Extended-only acceptance falls to $19.1\%$ (plane core) and $20.0\%$ (plane edge), dropping to $12.4\%$--$32.7\%$ in dense inner-Galaxy and bulge tiles versus $66.7\%$--$82.9\%$ in sparse outer-disk tiles. At plane-core $W1=13$--$14$, Extended-only acceptance is $13.5\%$ ($210/1{,}553$) with $16.4\%$ ($250/1{,}521$) paired $W1$--$W2$ coherence (similar to \texttt{ctrl\_val} at $41/256=16.0\%$). Applying observed SIMBAD-null rule-pass rates across the four strata and two cohorts conditionally projects $598{,}652$ rule passes ($594{,}679$ by object latitude; $974{,}710$ projected nonpasses; leave-one-tile-out $582{,}082$--$609{,}501$ tile-zone, $541{,}442$--$608{,}661$ object-latitude; joint within-tile-covariance cluster SE $\pm 17{,}001$, or hybrid floor-adjusted SE $\pm 23{,}443$; $W1\times\mathrm{zone}$ reweight $567{,}409$). Code, calibration tables, and per-tile diagnostics are released at \url{https://github.com/michaelsamsonjacobs-cpu/varwise-null-audit}.
+
+\begin{thebibliography}{}
+\bibitem[Cutri et al.(2015)]{Cutri2015} Cutri, R.~M., Mainzer, A., Conrow, T., et al.\ 2015, NEOWISE Explanatory Supplement (IPAC)
+\bibitem[Jacobs(2026)]{Jacobs2026} Jacobs, M.\ 2026, xo-null-audit (v1.0.1), Zenodo, doi:10.5281/zenodo.25668122
+\bibitem[Mainzer et al.(2014)]{Mainzer2014} Mainzer, A., Bauer, J., Cutri, R.~M., et al.\ 2014, \apj, 792, 30
+\bibitem[Paz et al.(2026)]{Paz2026} Paz, M., Kirkpatrick, J.~D., Uttamchandani, R., Raen, T., \& Cutri, R.~M.\ 2026, VarWISE (IRSA656--658)
+\end{thebibliography}
+
+\end{document}

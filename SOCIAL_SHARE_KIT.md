@@ -1,50 +1,28 @@
-# VarWISE 52.8M-Exposure Audit: Ready-to-Post Social Share Kit (Michael Jacobs Voice)
+# VarWISE 238.5M-Detection Audit (v2.0.0): Social Share Kit (Michael Jacobs Voice)
 
 **Live Interactive Brief:** `https://michaelsamsonjacobs-cpu.github.io/varwise-null-audit/`  
-**GitHub Code & Paper:** `https://github.com/michaelsamsonjacobs-cpu/varwise-null-audit`  
-**Attach Primary Space Graphic:** `varwise_null_audit_linkedin_visual.png` (Real NASA Milky Way BEFORE vs. AFTER plate: 80 flagged -> 24 hold up!)  
-**Optional Second Chart (X thread post 3 or LinkedIn carousel):** `varwise_null_audit_hero_figure.png`  
+**GitHub Code & Papers (v2.0.0):** `https://github.com/michaelsamsonjacobs-cpu/varwise-null-audit`  
+**Attach Primary Swap Graphic:** `varwise_null_audit_linkedin_visual.png` (Real NASA Milky Way BEFORE vs. AFTER plate: 82 audited candidates -> 22 rule-accepted; exact list in `data/cygnus_cutout_82_objects.csv`)  
 **Companion NASA Archive (`xo-null-audit`):** `https://michaelsamsonjacobs-cpu.github.io/xo-null-audit/` | `https://doi.org/10.5281/zenodo.25668122`  
-**Audit Data SHA-256:** `bfbf54f9b573e122` (`data/varwise_l1b_audit_objects.csv` & `data/full_sky_implied_yield_census.json`)
+**Audit Data CSV SHA-256 Prefix (v2.0.0):** `6f03ecf283881706` (`data/varwise_l1b_audit_objects_v2.csv`)
 
 ---
 
-## 1. X / Twitter Thread (5 Posts)
+## 1. LinkedIn Post / Updated Copy (Swap Graphic With `varwise_null_audit_linkedin_visual.png`)
 
-**Post 1 (Attach `varwise_null_audit_linkedin_visual.png`):**
-VarWISE flagged 1.57 million sources with no prior SIMBAD variability classification. Our audit puts the likely number of genuine new variables at **440,000 to 560,000**. That's an estimate by sky latitude, not a recount of confirmed stars.
+VarWISE lists 1.57 million infrared sources with a null `simbad_type` catalog field. After expanding our audit to 238.5 million raw NASA NEOWISE-R single-exposure detections across 14 sky tiles, applying our observed rule-pass rates across four Galactic-latitude strata conditionally projects roughly **599,000** rule-accepted candidates (582,000 to 610,000 leave-one-tile-out under tile-zone assignment, or 541,000 to 609,000 under object-latitude assignment, with roughly 975,000 projected non-passes across the sky).
 
-Here is one real NASA Milky Way patch before and after our filter (80 flagged -> 24 hold up): 1/5
+Where you point the telescope matters most. Far from the Milky Way plane, all 31 of 31 audited candidates in the stricter VarWISE Pure catalog passed across three sky tiles, and 85.5% (620 of 725) of SIMBAD-classified Pure sources across all 14 tiles passed, including fast-varying binaries and pulsators.
 
-**Post 2:**
-Matthew Paz and the Caltech/IPAC team put VarWISE in the open at NASA IRSA. We could go back to 52.8 million raw NEOWISE-R measurements and check. Far from the Milky Way plane, 92.3% to 100.0% of their stricter Pure candidates held up. 2/5
+Near the Milky Way plane, overlapping light from neighboring stars inflates scatter well above NASA's default error bars. We measured 7,877 brightness-stratified non-VarWISE comparison stars through the exact same matching radius as the candidates (split approximately 50/50 for calibration and held-out validation). On a basic SNR >= 5 test, 54.2% of held-out faint Milky Way comparison stars (W1 13 to 14) looked variable.
 
-**Post 3 (Optional: attach `varwise_null_audit_hero_figure.png`):**
-Near the plane, neighboring stars share an aperture. On a basic test, 82.7% of ordinary unchanging stars in our crowded field looked variable. After accounting for NASA camera flags, spacecraft roll, and each star's measured noise, only 20.9% of Extended-only candidates there held up. 3/5
+Once we applied NASA's built-in camera flags, removed annual-phase scan-parity offsets, and calibrated every candidate against brightness-stratified comparison stars in the same sky field, held-out comparison acceptance was 2.6% overall (102 of 3,959, rising to 7.9% in the dense Galactic bulge). Inside 10 degrees of the Milky Way plane, only 19% to 20% of Extended-only candidates passed (dropping to 13.5% for faint plane-core sources at W1 13 to 14, where paired two-band infrared correlation was similar to comparison stars). On the real NASA Milky Way sky patch below, 60 of 82 audited candidates (73%) do not pass the filter.
 
-**Post 4:**
-We learned to check the noise in our earlier NASA Roman, JWST, and TESS audit. That check caught our own false candidate on TESS HD 50554. Both open toolkits are public:
-- VarWISE (NEOWISE-R): https://michaelsamsonjacobs-cpu.github.io/varwise-null-audit/
-- Roman / JWST / TESS: https://doi.org/10.5281/zenodo.25668122 4/5
+This builds directly on our earlier NASA Roman, JWST, and TESS noise audit (`xo-null-audit`, Zenodo DOI: https://doi.org/10.5281/zenodo.25668122).
 
-**Post 5:**
-Why does the crowded Milky Way matter so much? 76.7% (1.21 million) of the new candidates sit within 10 degrees of the plane. Roughly 1 million crowded-sky false alarms drop out of the projection. Nearly half a million real discoveries remain. 5/5
+Matthew Paz and the Caltech/IPAC team deserve real credit for publishing VarWISE and the NEOWISE-R archive openly so anyone can test the raw detections. If you work with telescope or sensor data, run the open script and always check ordinary background sources before trusting the candidates.
 
----
-
-## 2. LinkedIn Post (Attach `varwise_null_audit_linkedin_visual.png`)
-
-VarWISE flagged 1.57 million infrared sources with no prior variability classification in SIMBAD. Our estimate of how many really changed in brightness is **440,000 to 560,000**. The difference has a lot to do with where you point the telescope.
-
-Far from the Milky Way plane, 92.3% to 100.0% of the stricter VarWISE Pure candidates held up. Near the plane, light from neighboring stars overlaps. We measured 1,200 ordinary stars through the same aperture as the candidates across 52.8 million raw NASA NEOWISE-R exposures. On a basic test, 82.7% of those ordinary stars in our crowded Milky Way field looked variable.
-
-We applied NASA's built-in camera flags, accounted for the spacecraft's roll, and compared each star with its own measured noise. Across all 1,200 ordinary stars, false alarms fell 13x (from 23.6% down to 1.8%). In the crowded field, only 20.9% of Extended-only candidates held up (and on the real NASA Milky Way patch below, 56 of 80 candidates dropped out). Weighting by exact sky latitude across the catalog gives **440,000 to 560,000** genuine new variables, with roughly 1 million crowded-sky false alarms filtered out.
-
-Our earlier NASA Roman, JWST, and TESS audit caught a false candidate of our own on TESS HD 50554 (`xo-null-audit`, Zenodo DOI: https://doi.org/10.5281/zenodo.25668122).
-
-Matthew Paz and the Caltech/IPAC team deserve credit for making VarWISE public. Nearly half a million genuine new variables would be a remarkable catalog. If you work in astronomy or with data, run the open script. Look at what happens to ordinary stars before you look at the candidates.
-
-Full 4-page paper, live NASA data, and open Python audit script:
+Full paper, live NASA data, and open Python audit script (v2.0.0):
 https://michaelsamsonjacobs-cpu.github.io/varwise-null-audit/
 https://github.com/michaelsamsonjacobs-cpu/varwise-null-audit
 
@@ -52,12 +30,21 @@ https://github.com/michaelsamsonjacobs-cpu/varwise-null-audit
 
 ---
 
-## 3. Instagram / Threads Caption (Attach `varwise_null_audit_linkedin_visual.png`)
+## 2. X / Twitter Thread (4 Standard-Length Posts, All <=280 Characters)
 
-VarWISE flagged 1.57 million sources. Our audit puts the likely number of genuine new variables at **440,000 to 560,000**. Look at this real NASA Milky Way patch before and after our filter: 56 of 80 candidates drop out once you clean the noise.
+**Post 1 (279 chars | Attach `varwise_null_audit_linkedin_visual.png`):**
+VarWISE lists 1.57M sources with a null SIMBAD catalog field. Auditing 238.5M raw NASA NEOWISE-R detections across 14 sky tiles conditionally projects ~599K rule passes (541K-610K combined LOO across both lat. methods) & ~975K non-passes.
 
-Far from the Milky Way plane, 92.3% to 100.0% of the stricter Pure candidates held up. Down in the crowded field, light from neighboring stars overlaps. On a basic test, 82.7% of ordinary unchanging stars there looked variable. After accounting for camera flags, spacecraft roll, and each star's measured noise, only 20.9% of Extended-only candidates there held up.
+Real NASA Milky Way patch (82->22): 1/4
 
-Our Roman, JWST, and TESS audit caught a false candidate of our own (`xo-null-audit`). Matthew Paz and the Caltech/IPAC team made this check possible by sharing their catalog openly. Nearly half a million real discoveries is a lot to find.
+**Post 2 (226 chars):**
+Away from the Milky Way plane, 31/31 audited Pure candidates passed across 3 sky tiles. Across all 14 tiles, 85.5% (620/725) of SIMBAD-classified Pure sources passed, including fast-varying binaries and RR Lyrae pulsators. 2/4
 
-Full paper & open script: michaelsamsonjacobs-cpu.github.io/varwise-null-audit
+**Post 3 (273 chars | Optional: attach `varwise_null_audit_hero_figure.png`):**
+Near the Milky Way plane, crowded starlight inflates scatter. 54.2% of held-out faint comparison stars (W1 13 to 14) passed naive SNR >= 5. After camera flags, parity removal & local calibration, held-out controls pass at 2.6% while faint plane Ext-Only drops to 13.5%. 3/4
+
+**Post 4 (253 chars):**
+Builds on our NASA Roman/JWST/TESS noise audit (xo-null-audit, doi:10.5281/zenodo.25668122). Credit to Matthew Paz & Caltech/IPAC for making VarWISE open.
+
+Full v2.0 paper, data & script:
+https://michaelsamsonjacobs-cpu.github.io/varwise-null-audit/ 4/4

@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-r"""
-Generate Publication-Grade 4-Panel Hero Figure for VarWISE / NEOWISE-R Audit
-============================================================================
-Reads strictly from live NASA audit outputs:
-  - data/varwise_l1b_audit_objects.csv
-  - data/varwise_l1b_audit_summary.json
+"""
+Generate Publication-Grade 4-Panel Hero Figure (v2.0) for VarWISE / NEOWISE-R Audit
+===================================================================================
+Portable script reading strictly from live v2.0 NASA audit outputs:
+  - data/varwise_l1b_audit_objects_v2.csv
+  - data/varwise_l1b_audit_summary_v2.json
+  - data/varwise_injection_recovery_v2.json
 Produces 300-DPI figure:
-  - C:\Users\Mike\Desktop\Personal\varwise-null-audit\varwise_null_audit_hero_figure.png
+  - varwise_null_audit_hero_figure.png
 """
 from __future__ import annotations
 
@@ -19,155 +20,188 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-ROOT = Path(r"C:\Users\Mike\Desktop\Personal\varwise-null-audit")
-CSV_PATH = ROOT / "data" / "varwise_l1b_audit_objects.csv"
-JSON_PATH = ROOT / "data" / "varwise_l1b_audit_summary.json"
+ROOT = Path(__file__).resolve().parent
+CSV_PATH = ROOT / "data" / "varwise_l1b_audit_objects_v2.csv"
+JSON_PATH = ROOT / "data" / "varwise_l1b_audit_summary_v2.json"
+INJ_PATH = ROOT / "data" / "varwise_injection_recovery_v2.json"
 OUT_PNG = ROOT / "varwise_null_audit_hero_figure.png"
 
 
 def main() -> None:
     df = pd.read_csv(CSV_PATH)
-    summary = json.loads(JSON_PATH.read_text(encoding="utf-8"))
+    s = json.loads(JSON_PATH.read_text(encoding="utf-8"))
+    inj = json.loads(INJ_PATH.read_text(encoding="utf-8"))
 
     plt.rcParams.update({
         "font.family": "DejaVu Sans",
-        "font.size": 9.5,
-        "axes.titlesize": 10.5,
+        "font.size": 9.2,
+        "axes.titlesize": 10.2,
         "axes.titleweight": "bold",
-        "axes.labelsize": 9.5,
+        "axes.labelsize": 9.0,
         "axes.spines.top": False,
         "axes.spines.right": False,
         "figure.facecolor": "white",
         "axes.facecolor": "white",
     })
 
-    fig, axes = plt.subplots(2, 2, figsize=(12.2, 8.6), dpi=300)
-    fig.subplots_adjust(hspace=0.36, wspace=0.26, top=0.90, bottom=0.09, left=0.08, right=0.97)
+    fig, axes = plt.subplots(2, 2, figsize=(13.0, 9.0), dpi=300)
+    fig.subplots_adjust(hspace=0.38, wspace=0.25, top=0.90, bottom=0.085, left=0.075, right=0.975)
 
-    c_pure = "#1b5e91"   # Deep Navy Blue
-    c_ext = "#d96b27"    # Warm Amber-Orange
-    c_ctrl = "#5f6b7a"   # Neutral Slate
+    c_pure = "#0F4C81"   # Deep Cobalt Navy
+    c_ext = "#D97706"    # Warm Amber
+    c_ctrl = "#64748B"   # Cool Slate
+    c_teal = "#0F766E"   # Pine Teal
 
-    cohorts = [("varwise_pure", "VarWISE Pure", c_pure),
-               ("varwise_ext_only", "VarWISE Ext-Only", c_ext),
-               ("static_control", "Static Control", c_ctrl)]
-
-    # ── PANEL A: Unremoved NEOWISE Explanatory Supplement Contaminant Fractions inside Paz-Passing Epochs ──
+    # ── PANEL A: Plane Core (|b| < 3 deg) Rule Acceptance by W1 Magnitude Bin ──
     ax = axes[0, 0]
-    flags = [
-        ("mean_frac_saa_lt5_pct", "SAA\n(saa_sep<5°)"),
-        ("mean_frac_moon_pct", "Moon\nScatter"),
-        ("mean_frac_deblend_pct", "Active Deblend\n(nb>1 | na>0)"),
-        ("mean_frac_any_hyg_pct", "Any Unapplied\nIPAC L1b Flag"),
-    ]
-    x = np.arange(len(flags))
-    w = 0.25
-    for i, (ckey, clab, col) in enumerate(cohorts):
-        st = summary["by_cohort"][ckey]
-        vals = [st.get(fk, 0.0) or 0.0 for fk, _ in flags]
-        bars = ax.bar(x + (i - 1) * w, vals, width=w, label=f"{clab} (n={st['n']:,})", color=col, alpha=0.92, edgecolor="white", linewidth=0.5)
-        for b, v in zip(bars, vals):
-            if v >= 0.4:
-                ax.text(b.get_x() + b.get_width() / 2, v + 0.45, f"{v:.1f}%", ha="center", va="bottom", fontsize=7.5, color="#222")
+    bins = ["08-11", "11-12", "12-13", "13-14", "14-16"]
+    x = np.arange(len(bins))
+    w = 0.26
+    for i, (ckey, clab, col) in enumerate([
+        ("varwise_pure", "VarWISE Pure", c_pure),
+        ("varwise_ext_only", "VarWISE Ext-Only", c_ext),
+        ("ctrl_val_heldout", "Held-Out Controls (ctrl_val)", c_ctrl),
+    ]):
+        vals = [s["plane_core_by_w1_bin"].get(f"{ckey}__{b}", {}).get("pct_pass_v2", 0.0) for b in bins]
+        bars = ax.bar(x + (i - 1) * w, vals, width=w, label=clab, color=col, alpha=0.93, edgecolor="white", linewidth=0.5)
+        for b_bar, v in zip(bars, vals):
+            if v >= 0.2:
+                lbl = f"{v:.1f}%" if v < 10.0 else f"{v:.0f}%"
+                ax.text(b_bar.get_x() + b_bar.get_width() / 2, v + 1.3, lbl, ha="center", va="bottom", fontsize=6.8, color="#1F2937")
     ax.set_xticks(x)
-    ax.set_xticklabels([fl for _, fl in flags], fontsize=8.4)
-    ax.set_ylabel("Mean % of Paz-Passing Epochs Flagged")
-    ax.set_title("A. Unapplied IPAC L1b Hygiene Flags in Paz-Filtered Epochs")
-    ax.set_ylim(0, max(28, max(summary["by_cohort"][c]["mean_frac_any_hyg_pct"] for c, _, _ in cohorts) + 7))
+    ax.set_xticklabels([f"W1 {b}" for b in bins], fontsize=8.4)
+    ax.set_ylabel("v2.0 Rule Acceptance (%)")
+    ax.set_title("A. Plane Core (|b|<3°) Acceptance by W1 Magnitude Bin")
+    ax.set_ylim(0, 112)
     ax.grid(axis="y", linestyle=":", alpha=0.45)
-    ax.legend(frameon=False, fontsize=8.0, loc="upper left")
+    ax.legend(frameon=False, fontsize=7.6, loc="upper left")
+    pv = s["paz_snr_validation"]
+    ax.text(
+        0.98, 0.96,
+        f"Paz Flux-SNR check (n={pv['n_compared']:,}):\nratio={pv['median_ratio_our_to_cat']:.5f}, r={pv['pearson_r']:.3f}",
+        transform=ax.transAxes, ha="right", va="top", fontsize=7.2, color="#1E293B",
+        bbox=dict(facecolor="#F8FAFC", edgecolor="#CBD5E1", boxstyle="round,pad=0.3"),
+    )
 
-    # ── PANEL B: Empirical Intra-Visit Scatter Inflation k_emp by Galactic Environment ──
+    # ── PANEL B: 4-Zone Acceptance & 14-Tile Crowding Dispersion ──
     ax = axes[0, 1]
-    tile_order = ["high_lat_N", "high_lat_S", "oph_margin", "gal_plane"]
-    tile_labels = ["High-Lat N\n(|b|=79°)", "High-Lat S\n(|b|=56°)", "Sco-Oph\n(|b|=20°)", "Gal. Plane\n(|b|=1°)"]
-    xt = np.arange(len(tile_order))
-    for i, (ckey, clab, col) in enumerate(cohorts):
-        vals = []
-        for tid in tile_order:
-            st = summary["by_tile_and_cohort"].get(f"{tid}__{ckey}", {})
-            vals.append(st.get("med_k_emp") or 0.0)
-        bars = ax.bar(xt + (i - 1) * w, vals, width=w, label=clab, color=col, alpha=0.92, edgecolor="white", linewidth=0.5)
-        for b, v in zip(bars, vals):
-            if v > 0:
-                ax.text(b.get_x() + b.get_width() / 2, v + 0.04, f"{v:.2f}x", ha="center", va="bottom", fontsize=7.2, color="#222")
-    ax.axhline(1.0, color="#991b1b", linestyle="--", linewidth=1.1, label="Formal w1sigmpro ideal (1.0x)")
-    ax.set_xticks(xt)
-    ax.set_xticklabels(tile_labels, fontsize=8.5)
-    ax.set_ylabel("Median Intra-Visit MAD / Formal w1sigmpro")
-    ax.set_title("B. Formal Error Underestimation (k_emp) Across Sky Density")
-    ax.set_ylim(0, max(2.8, max(v for tid in tile_order for c, _, _ in cohorts for v in [summary["by_tile_and_cohort"].get(f"{tid}__{c}", {}).get("med_k_emp") or 0]) * 1.22))
-    ax.grid(axis="y", linestyle=":", alpha=0.45)
-    ax.legend(frameon=False, fontsize=7.8, loc="upper left")
-
-    # ── PANEL C: Simultaneous Dual-Band Coherence rho(W1, W2) vs. 6-Month Roll-Parity Share R^2_parity ──
-    ax = axes[1, 0]
-    for ckey, clab, col in [("static_control", "Static Control", c_ctrl),
-                            ("varwise_ext_only", "VarWISE Ext-Only", c_ext),
-                            ("varwise_pure", "VarWISE Pure", c_pure)]:
-        sub = df[(df["cohort"] == ckey) & df["r2_parity"].notna() & df["rho_w1w2"].notna()]
-        if len(sub) > 500:
-            sub = sub.sample(500, random_state=42)
+    zones = [
+        ("high_ge35", "High-Lat\n(|b|≥35°, 3 tiles)"),
+        ("mid_10_35", "Mid-Lat\n(10–35°, 3 tiles)"),
+        ("plane_edge_3_10", "Plane Edge\n(3–10°, 3 tiles)"),
+        ("plane_core_lt3", "Plane Core\n(|b|<3°, 5 tiles)"),
+    ]
+    xz = np.arange(len(zones))
+    for i, (ckey, clab, col) in enumerate([
+        ("varwise_pure", "VarWISE Pure", c_pure),
+        ("varwise_ext_only", "VarWISE Ext-Only", c_ext),
+        ("ctrl_val_heldout", "Held-Out Controls", c_ctrl),
+    ]):
+        vals = [
+            100.0 * s["by_zone_and_cohort"][f"{z}__{ckey}"]["n_pass_v2"] / max(1, s["by_zone_and_cohort"][f"{z}__{ckey}"]["n"])
+            for z, _ in zones
+        ]
+        bars = ax.bar(xz + (i - 1) * w, vals, width=w, label=clab, color=col, alpha=0.90, edgecolor="white", linewidth=0.5)
+        for zi_b, (b_bar, v) in enumerate(zip(bars, vals)):
+            if ckey == "varwise_ext_only" and v > 40:
+                ax.text(b_bar.get_x() + b_bar.get_width() / 2, v - 22.0, f"{v:.1f}%", ha="center", va="top", fontsize=6.9, fontweight="bold", color="white")
+            elif ckey == "varwise_ext_only":
+                ax.text(b_bar.get_x() + b_bar.get_width() / 2 - 0.03, v * 0.48, f"{v:.1f}%", ha="center", va="center", fontsize=6.8, fontweight="bold", color="white")
+            else:
+                ax.text(b_bar.get_x() + b_bar.get_width() / 2, v + 1.6, f"{v:.1f}%", ha="center", va="bottom", fontsize=6.9, fontweight="bold", color="#111827")
+    # Overlay individual tile Ext-Only pass rates slightly right-offset inside the amber bar so zero labels collide
+    for zi, (z, _) in enumerate(zones):
+        t_vals = [
+            s["by_tile_and_cohort"][f"{t['tile']}__varwise_ext_only"]["pct_pass_v2"]
+            for t in s["tiles"] if t["zone"] == z
+        ]
         ax.scatter(
-            sub["r2_parity"],
-            sub["rho_w1w2"],
-            s=14 if ckey == "varwise_pure" else 11,
-            alpha=0.55 if ckey != "static_control" else 0.30,
-            color=col,
-            edgecolors="none",
-            label=f"{clab} (n={len(df[(df['cohort']==ckey) & df['r2_parity'].notna() & df['rho_w1w2'].notna()]):,})",
+            np.full(len(t_vals), zi + 0.06), t_vals,
+            marker="D", s=24, facecolors="white", edgecolors="#9A3412", linewidths=1.1, zorder=5,
+            label="Individual tile Ext-Only" if zi == 0 else None,
         )
-    ax.axvline(0.45, color="#b91c1c", linestyle="--", linewidth=1.0)
-    ax.axhline(0.30, color="#166534", linestyle="--", linewidth=1.0)
-    ax.text(0.47, -0.88, "Roll-parity\ndominated\n(R² > 0.45)", fontsize=7.5, color="#991b1b", ha="left", va="bottom",
-            bbox=dict(facecolor="white", alpha=0.85, edgecolor="none", pad=1.5))
-    ax.text(0.48, 0.92, "Dual-band coherent\n(rho_W1W2 > +0.30)\nPure: 68.9% | Ext-Only: 24.4%", fontsize=7.5, color="#166534", ha="left", va="top",
-            bbox=dict(facecolor="white", alpha=0.90, edgecolor="#d1fae5", pad=2.5))
-    ax.set_xlim(-0.02, 1.02)
-    ax.set_ylim(-1.02, 1.02)
-    ax.set_xlabel("6-Month Spacecraft Roll-Parity Variance Share (R²_parity)")
-    ax.set_ylabel("Simultaneous Visit Spearman rho(W1, W2)")
-    ax.set_title("C. Dual-Band Physical Coherence vs. 6-Month Roll-Parity Artifacts")
-    ax.grid(linestyle=":", alpha=0.4)
-    ax.legend(frameon=True, facecolor="white", framealpha=0.88, edgecolor="#ddd", fontsize=7.8, loc="lower left")
+    ax.set_xticks(xz)
+    ax.set_xticklabels([lbl for _, lbl in zones], fontsize=8.1)
+    ax.set_ylabel("v2.0 Rule Acceptance (%)")
+    ax.set_title("B. Stratified Acceptance Across 4 Latitude Zones (14 Tiles)")
+    ax.set_ylim(0, 122)
+    ax.grid(axis="y", linestyle=":", alpha=0.45)
+    ax.legend(frameon=False, fontsize=7.3, loc="upper right", ncol=2)
 
-    # ── PANEL D: Naive Paz SNR>=5 vs. Strict Hygiene + Parity + Sign-Preserving Empirical Null Survival ──
+    # ── PANEL C: Positive Controls (725 SIMBAD Pure) & Synthetic Injection Curves ──
+    ax = axes[1, 0]
+    pos_classes = ["agn", "sn", "cv", "rr", "lpv", "cep", "ea", "ew", "yso"]
+    pc_map = s["positive_controls_simbad_pure"]["by_vartype"]
+    pc_vals = [pc_map[c]["pct_pass_v2"] for c in pos_classes]
+    pc_ns = [pc_map[c]["n"] for c in pos_classes]
+    xc = np.arange(len(pos_classes))
+    bars = ax.bar(xc, pc_vals, width=0.58, color=c_teal, alpha=0.90, edgecolor="white")
+    for b_bar, v, n_c in zip(bars, pc_vals, pc_ns):
+        y_off = 3.2 if abs(v - 85.5) < 4.0 else 1.8
+        ax.text(b_bar.get_x() + b_bar.get_width() / 2, v + y_off, f"{v:.0f}%\n(n={n_c})", ha="center", va="bottom", fontsize=6.7, color="#111827")
+    ax.axhline(s["positive_controls_simbad_pure"]["all"]["pct_pass_v2"], color="#0F4C81", linestyle="--", linewidth=1.1,
+               label=f"All SIMBAD Pure (n={s['positive_controls_simbad_pure']['all']['n']}): {s['positive_controls_simbad_pure']['all']['pct_pass_v2']:.1f}%")
+    ax.set_xticks(xc)
+    ax.set_xticklabels([c.upper() for c in pos_classes], fontsize=8.3)
+    ax.set_ylabel("v2.0 Positive-Control Recall (%)")
+    ax.set_title("C. SIMBAD-Classified Pure Source Recall (All 9 Classes)")
+    ax.set_ylim(0, 122)
+    ax.grid(axis="y", linestyle=":", alpha=0.45)
+    ax.legend(frameon=False, fontsize=7.6, loc="upper right")
+    # Small inset box summarizing synthetic 0.40-mag injection recovery in Cygnus Plane Core
+    inj_ew = inj["gal_q1_cygnus__EW_0.35d_sin__0.40mag"]["recall_composite_pct"]
+    inj_rr = inj["gal_q1_cygnus__RR_0.55d_sin__0.40mag"]["recall_composite_pct"]
+    inj_lpv = inj["gal_q1_cygnus__LPV_300d_sin__0.40mag"]["recall_composite_pct"]
+    inj_ea = inj["gal_q1_cygnus__EA_2.1d_ecl10__0.40mag"]["recall_composite_pct"]
+    ax.text(
+        0.02, 0.04,
+        f"Cygnus 0.40-mag synthetic injection (n=60 ctrl_val):\n"
+        f"LPV(300d): {inj_lpv:.0f}% | EW(0.35d): {inj_ew:.0f}% | RR(0.55d): {inj_rr:.0f}% | Narrow EA(10%): {inj_ea:.0f}%",
+        transform=ax.transAxes, ha="left", va="bottom", fontsize=6.9, color="#1E293B",
+        bbox=dict(facecolor="white", alpha=0.92, edgecolor="#CBD5E1", boxstyle="round,pad=0.3"),
+    )
+
+    # ── PANEL D: Cohort Comparison (Naive Flux-SNR>=5 vs v2.0 Empirical Null vs Dual-Band W1-W2) ──
     ax = axes[1, 1]
     groups = [
-        ("varwise_pure", "VarWISE\nPure"),
-        ("varwise_ext_only", "VarWISE\nExt-Only"),
-        ("static_control", "Static\nControls"),
+        ("varwise_pure", f"VarWISE Pure\n(n={s['by_cohort_split']['varwise_pure']['n']:,})"),
+        ("varwise_ext_only", f"VarWISE Ext-Only\n(n={s['by_cohort_split']['varwise_ext_only']['n']:,})"),
+        ("ctrl_val_heldout", f"Held-Out Controls\n(n={s['by_cohort_split']['ctrl_val_heldout']['n']:,})"),
     ]
     xg = np.arange(len(groups))
     w2 = 0.25
-    naive_vals = [summary["by_cohort"][k]["pct_naive_snr_ge5"] for k, _ in groups]
-    hyg_ok_vals = [100.0 - summary["by_cohort"][k]["pct_hygiene_collapse"] for k, _ in groups]
-    strict_vals = [summary["by_cohort"][k]["pct_survives_strict"] for k, _ in groups]
+    v_naive = [s["by_cohort_split"][k]["pct_snr_paz_flux_ge5"] for k, _ in groups]
+    v_pass = [s["by_cohort_split"][k]["pct_pass_v2"] for k, _ in groups]
+    v_db = [s["by_cohort_split"][k]["pct_dual_band_coh_of_tested"] for k, _ in groups]
 
-    b1 = ax.bar(xg - w2, naive_vals, width=w2, label="Naive Paz-Filtered SNR >= 5", color="#94a3b8", edgecolor="white")
-    b2 = ax.bar(xg, hyg_ok_vals, width=w2, label="Survives L1b Hygiene Scrub", color="#3b82f6", edgecolor="white")
-    b3 = ax.bar(xg + w2, strict_vals, width=w2, label="Survives Hygiene + Parity + Emp. Null", color="#0f766e", edgecolor="white")
-    for bars in (b1, b2, b3):
-        for b in bars:
-            v = b.get_height()
-            ax.text(b.get_x() + b.get_width() / 2, v + 1.5, f"{v:.1f}%", ha="center", va="bottom", fontsize=7.6, fontweight="bold", color="#111")
+    b1 = ax.bar(xg - w2, v_naive, width=w2, label="Naive Paz Flux-SNR ≥ 5", color="#94A3B8", edgecolor="white")
+    b2 = ax.bar(xg, v_pass, width=w2, label="v2.0 Hygiene + Parity + Emp. Null", color=c_teal, edgecolor="white")
+    b3 = ax.bar(xg + w2, v_db, width=w2, label="Paired W1–W2 Coherent (of tested)", color=c_pure, edgecolor="white")
+    for bars_g in (b1, b2, b3):
+        for b_bar in bars_g:
+            v = b_bar.get_height()
+            ax.text(b_bar.get_x() + b_bar.get_width() / 2, v + 1.5, f"{v:.1f}%", ha="center", va="bottom", fontsize=7.3, fontweight="bold", color="#111827")
     ax.set_xticks(xg)
-    ax.set_xticklabels([gl for _, gl in groups], fontsize=8.8)
-    ax.set_ylabel("Fraction of Audited Objects Passing (%)")
-    ax.set_title("D. Validation Survival vs. Static-Control False-Positive Floor")
-    ax.set_ylim(0, 136)
+    ax.set_xticklabels([gl for _, gl in groups], fontsize=8.4)
+    ax.set_ylabel("Audited Fraction (%)")
+    ax.set_title("D. Overall Survival & Dual-Band Physical Coherence (14 Tiles)")
+    ax.set_ylim(0, 128)
     ax.grid(axis="y", linestyle=":", alpha=0.45)
-    ax.legend(frameon=True, facecolor="white", framealpha=0.92, edgecolor="#e5e7eb", fontsize=7.6, loc="upper right")
+    ax.legend(frameon=True, facecolor="white", framealpha=0.94, edgecolor="#E5E7EB", fontsize=7.4, loc="upper right")
 
-    n_rows = summary["total_l1b_rows_scanned"]
-    n_obj = summary["total_objects_audited"]
+    n_rows = s["total_l1b_rows_scanned"]
+    n_obj = s["total_objects_audited"]
+    cp = s["conditional_14tile_projection"]
+    lo_loo = min(cp["loo_range_object_lat_zone"][0], cp["loo_range_tile_zone"][0])
+    hi_loo = max(cp["loo_range_object_lat_zone"][1], cp["loo_range_tile_zone"][1])
     fig.suptitle(
-        f"Live NASA NEOWISE-R / VarWISE Single-Exposure Audit ({n_rows/1e6:.1f}M L1b Exposures, {n_obj:,} Objects Across 4 Sky Tiles)",
-        fontsize=12.0, fontweight="bold", y=0.965, color="#111827",
+        f"Live NASA NEOWISE-R / VarWISE Audit v2.0 ({n_rows/1e6:.1f}M L1b Detections, {n_obj:,} Light Curves, 14 Tiles / {s['nominal_area_deg2']:.1f} deg² nom.)\n"
+        f"Conditional 4-Zone Rule-Acceptance Projection: {cp['point_accepted_tile_zone']:,} / 1,573,362 ({cp['pct_of_1573362']:.1f}%; combined LOO: {lo_loo:,}–{hi_loo:,}; hybrid SE ±{cp['hybrid_se_with_cov_and_jeffreys_floor']:,})",
+        fontsize=10.3, fontweight="bold", y=0.975, color="#0F172A",
     )
     plt.savefig(OUT_PNG, dpi=300)
     plt.close(fig)
-    print(f"SAVED HERO FIGURE: {OUT_PNG} ({OUT_PNG.stat().st_size:,} bytes)")
+    print(f"SAVED v2.0 HERO FIGURE: {OUT_PNG} ({OUT_PNG.stat().st_size:,} bytes)")
 
 
 if __name__ == "__main__":

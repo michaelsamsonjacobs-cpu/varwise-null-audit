@@ -2,6 +2,8 @@ qa_paper_p*.png
 _paper_render.html
 data/mike_voice_drafts.json
 data/nasa_wise_galplane_cutout.fits
+data/v2_cache_*
+data/v2_tile_*_tap.csv
 __pycache__/
 *.pyc
 
